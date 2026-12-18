@@ -1,0 +1,17 @@
+{% extends 'base.html' %}
+{% block body %}
+<div class="entry">
+<div class="feature">
+  <h1>Client portal</h1>
+  <p>Read the latest project update, check upcoming deadlines and download shared files.</p>
+</div>
+<form class="login" method="post">
+  <h2>Sign in</h2>
+  {% if error %}<p role="alert">{{ error }}</p>{% endif %}
+  <input type="hidden" name="csrf" value="{{ session.csrf }}">
+  <label>Account name<input name="username" value="{{ request.form.get('username','') }}" autocomplete="username" maxlength="48" required></label>
+  <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+  <button>Sign in {{ icon('next') }}</button>
+</form>
+</div>
+{% endblock %}

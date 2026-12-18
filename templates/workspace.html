@@ -1,0 +1,94 @@
+{% extends 'base.html' %}
+{% block title %}{{ project or name }}{% endblock %}
+{% block body %}
+{% set updates = posts|selectattr('kind','equalto','update')|list %}
+{% if g.user.agency %}
+<a class="back" href="{{ url_for('index') }}">{{ icon('back') }} All workspaces</a>
+{% endif %}
+<div class="heading">
+  <div>
+    <h1>{{ project or (name|capitalize ~ ' workspace') }}</h1>
+    {% if g.user.agency %}
+    <details>
+      <summary>{{ name }} · {{ 'Edit project name' if project else 'Name project' }}</summary>
+      <form action="{{ url_for('rename_project', name=name) }}" method="post">
+        <input type="hidden" name="csrf" value="{{ session.csrf }}">
+        <label>Project name<input name="title" maxlength="120" required pattern=".*\S.*" value="{{ project or '' }}"></label>
+        <button>Save name</button>
+      </form>
+    </details>
+    {% endif %}
+  </div>
+  {% if g.user.agency %}
+  <button id="new-post">{{ icon('plus') }} New post</button>
+  <dialog aria-labelledby="publish">
+    <div class="bar">
+      <h2 id="publish">Publish to {{ name }}</h2>
+      <button type="button" class="quiet" aria-label="Close">{{ icon('close') }}</button>
+    </div>
+    <form method="post" enctype="multipart/form-data">
+      <input type="hidden" name="csrf" value="{{ session.csrf }}">
+      <label>Post type<select name="kind"><option value="update">Update</option><option value="milestone">Milestone</option><option value="file">File</option></select></label>
+      <label>Title<input name="title" maxlength="120" required autofocus></label>
+      <label hidden>Due date<input name="due" type="date" disabled required></label>
+      <label hidden>Attachment (up to 8 MiB)<input name="upload" type="file" disabled required></label>
+      <label>Notes (optional)<textarea name="detail" rows="4" maxlength="4000"></textarea></label>
+      <button>Publish</button>
+    </form>
+  </dialog>
+  <script src="{{ url_for('static', filename='publish.js') }}" defer></script>
+  {% endif %}
+</div>
+{% macro notes(post) %}
+  {% if post.detail %}<p class="notes">{{ post.detail }}</p>{% endif %}
+{% endmacro %}
+<div class="workspace">
+ <div class="feed">
+  <section class="feature">
+    <div class="bar">
+      <h2>{{ icon('note') }} Latest update</h2>
+      {% if updates %}<time datetime="{{ updates[0].created }}">{{ updates[0].created|display_date }}</time>{% endif %}
+    </div>
+    {% if updates %}
+    <h3>{{ updates[0].title }}</h3>
+    {{ notes(updates[0]) }}
+    {% else %}
+    <h3>No updates yet</h3>
+    <p>{{ 'Select New post to share the first update with ' ~ name ~ '.' if g.user.agency else 'Your agency’s latest project news will appear here.' }}</p>
+    {% endif %}
+  </section>
+  {% if updates|length > 1 %}
+  <section class="history">
+    <h2>{{ icon('history') }} Earlier updates</h2>
+    {% for post in updates[1:] %}
+    <article>
+      <div class="bar"><h3>{{ post.title }}</h3><time datetime="{{ post.created }}">{{ post.created|display_date }}</time></div>
+      {{ notes(post) }}
+    </article>
+    {% endfor %}
+  </section>
+  {% endif %}
+ </div>
+ <div class="resources">
+  <section class="milestones">
+    <h2>{{ icon('flag') }} Milestones</h2>
+    {% for post in posts if post.kind == 'milestone' %}
+    <article>
+      <time class="date" datetime="{{ post.due }}"><span>{{ post.due|display_date('%b') }}</span><b>{{ post.due|display_date('%d') }}</b>{{ post.due[:4] }}</time>
+      <div><h3>{{ post.title }}</h3>{{ notes(post) }}</div>
+    </article>
+    {% else %}<p>No deadlines scheduled.</p>{% endfor %}
+  </section>
+  <section class="files">
+    <h2>{{ icon('folder') }} Shared files</h2>
+    {% for post in posts if post.kind == 'file' %}
+    <article>
+      <div class="bar"><h3>{{ post.title }}</h3><time datetime="{{ post.created }}">{{ post.created|display_date }}</time></div>
+      {{ notes(post) }}
+      <a href="{{ url_for('download', item=post.id) }}">{{ icon('download') }}<span>Download {{ post.filename }}</span></a>
+    </article>
+    {% else %}<p>No files shared yet.</p>{% endfor %}
+  </section>
+ </div>
+</div>
+{% endblock %}

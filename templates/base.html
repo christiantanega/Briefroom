@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>{% block title %}Sign in{% endblock %} · Briefroom</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='portal.css') }}">
+</head>
+<body>
+{% macro icon(key) -%}
+  {% set paths = {
+    'out':'M10 4H4v16h6 M9 12h12m-5-5 5 5-5 5',
+    'back':'M20 12H4m7-7-7 7 7 7',
+    'next':'M4 12h16m-7-7 7 7-7 7',
+    'plus':'M12 4v16M4 12h16',
+    'close':'M5 5l14 14M19 5 5 19',
+    'download':'M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5',
+    'flag':'M5 22V4c5-5 9 4 15-1v11c-6 5-10-4-15 1',
+    'folder':'M3 5h7l2 3h9v12H3zM3 11h18',
+    'note':'M4 3h16v14H9l-5 4zM8 8h8M8 12h5',
+    'history':'M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l4 2'
+  } %}
+  <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="{{ paths[key] }}"/></svg>
+{%- endmacro %}
+<header><div class="wrap bar">
+  <a class="brand" href="{{ url_for('index') }}">
+    <svg aria-hidden="true" width="34" height="34" viewBox="0 0 34 34" fill="currentColor"><path fill-rule="evenodd" d="M4 2h15a8 8 0 0 1 6 14 8 8 0 0 1-4 15H4V18h7v6h10a2 2 0 0 0 0-4H14v-6h5a2.5 2.5 0 0 0 0-5h-8v6H4z"/></svg>Briefroom
+  </a>
+  {% if g.user %}
+  <div class="account">{{ g.user.name }} <small>{{ 'Agency' if g.user.agency else 'Client' }}</small></div>
+  <form action="{{ url_for('logout') }}" method="post">
+    <input type="hidden" name="csrf" value="{{ session.csrf }}">
+    <button class="quiet">{{ icon('out') }} Sign out</button>
+  </form>
+  {% endif %}
+</div></header>
+<main class="wrap">
+  {% for message in get_flashed_messages() %}<p class="notice" role="status">{{ message }}</p>{% endfor %}
+  {% block body %}{% endblock %}
+</main>
+</body>
+</html>

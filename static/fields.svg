@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 140" preserveAspectRatio="none">
+  <defs>
+    <path id="hill" d="M-10 36C190 2 360 172 810 20"/>
+    <path id="ridge" d="M-10 128C330 152 407 -64 810 58"/>
+    <g id="rows" fill="none" stroke="#7597ed" stroke-width="1.4">
+      <use href="#hill"/><use href="#hill" y="8"/><use href="#hill" y="16"/><use href="#hill" y="24"/>
+    </g>
+    <g id="far" stroke="#99b5f9" fill="none" stroke-width="1.3">
+      <use href="#ridge"/><use href="#ridge" y="7"/><use href="#ridge" y="14"/><use href="#ridge" y="21"/>
+    </g>
+  </defs>
+  <path d="M-10 128C330 152 407 -64 810 58V150H-10" fill="#dae6ff"/>
+  <use href="#far"/><use href="#far" y="28"/><use href="#far" y="56"/><use href="#far" y="84"/>
+  <path d="M-10 36C190 2 360 172 810 20V150H-10" fill="#c7d9ff"/>
+  <use href="#rows"/><use href="#rows" y="32"/><use href="#rows" y="64"/><use href="#rows" y="96"/>
+</svg>

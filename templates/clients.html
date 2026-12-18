@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% block title %}Client workspaces{% endblock %}
+{% block body %}
+<div class="intro">
+  <h1>Client workspaces</h1>
+  <p>Open a workspace to share updates, set deadlines or send files.</p>
+</div>
+{% if clients %}
+<div class="directory">
+  <div class="headings" aria-hidden="true"><span>Client / project</span><span>Latest update</span><span>Posted</span></div>
+  {% for client in clients %}
+  <a href="{{ url_for('workspace', name=client.name) }}">
+    <strong><span class="avatar" aria-hidden="true">{{ client.name[0]|upper }}</span><span>{{ client.name }}{% if client.project %}<br><small>{{ client.project }}</small>{% endif %}</span></strong>
+    <span>{{ client.title or 'No updates yet' }}</span>
+    <span>{% if client.created %}{{ client.created|display_date }}{% endif %}</span>
+    {{ icon('next') }}
+  </a>
+  {% endfor %}
+</div>
+{% else %}<p>No client accounts yet. Use the account setup command in the README.</p>{% endif %}
+{% endblock %}
